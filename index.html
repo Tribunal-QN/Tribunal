@@ -61,8 +61,8 @@ aside .lg{width:150px;display:block;margin:0 auto 14px}
 .top{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:end;margin-bottom:20px}
 @media(max-width:820px){#app{display:block;padding-bottom:78px}aside{position:static;height:auto;border:0;border-bottom:1px solid var(--line);flex-direction:row;align-items:center;padding:8px 14px}
 aside .lg{width:56px;margin:0}#me{margin:0 0 0 auto;border:0;padding:0;display:flex}#me img{display:none}#me div{text-align:right;line-height:1.25;font-size:15px}#me button{padding:8px 12px}
-#nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:5;padding:6px}
-#nav button{flex:1;text-align:center;font-size:15px;padding:8px 4px;min-height:54px;line-height:1.15}#page{padding-top:20px}}
+#nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:5;padding:6px;overflow-x:auto}
+#nav button{flex:1 0 auto;min-width:76px;text-align:center;font-size:15px;padding:8px 4px;min-height:54px;line-height:1.15}#page{padding-top:20px}}
 /* dossiers */
 .filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:14px}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 12px;margin-bottom:8px}.chips button{flex:none;border-radius:24px;padding:8px 16px}.chips [aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -100,6 +100,15 @@ fieldset{border:0;margin:0;padding:0}.ck{display:flex;gap:12px;align-items:cente
 .pick{display:grid;gap:16px}.pick .file .b{min-height:0}
 .end{display:flex;justify-content:space-between;gap:10px;margin-top:24px;flex-wrap:wrap}
 @media(max-width:520px){.grid{grid-template-columns:minmax(0,1fr)}.steps{font-size:14px}}
+/* casiers */
+.let{margin:26px 0 4px;padding-bottom:6px;border-bottom:3px solid var(--ink)}
+.per{display:grid;grid-template-columns:minmax(0,1.3fr) 130px minmax(0,1.3fr);gap:6px 16px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:13px 6px;font-weight:400}
+.per:hover{background:var(--int)}.per strong{font-size:19px;overflow-wrap:anywhere}.per strong span{font-weight:500}
+.sent{border:1px solid var(--line);border-radius:14px;margin-bottom:20px;overflow:hidden}
+.sh{background:var(--jug);padding:14px 18px;display:flex;justify-content:space-between;gap:6px 16px;align-items:baseline;flex-wrap:wrap}
+.sent dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px 18px;margin:0;padding:18px}.sent dt{color:var(--soft);font-size:15px}.sent dd{margin:0;font-weight:600;font-size:19px;overflow-wrap:anywhere;white-space:pre-wrap}
+.sent .row{border-top:1px solid var(--line);padding:12px 18px}.sent a{color:var(--ink);font-weight:600;padding:9px 14px;border-radius:8px;background:var(--jug)}.sent a.int{background:var(--int)}.sent a.gav{background:var(--gav)}.sent a.aud{background:var(--aud)}.sent .danger{margin-left:auto}
+@media(max-width:620px){.per{grid-template-columns:minmax(0,1fr) auto}.per .soft{grid-column:1/-1}.sent .danger{margin-left:0}}
 /* comptes */
 .acc{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1.2fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
 .acc .m{overflow-wrap:anywhere}.acc.off .m{text-decoration:line-through;color:var(--soft)}
@@ -132,13 +141,13 @@ const frd=v=>{const m=/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?/.exec(v||'');re
 let tt;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,5000)};
 
 const ROLES={
-admin:{l:'Administration',fn:['Fondateur','Responsable justice','Staff'],nav:['dossiers','jugement','demande','comptes']},
-siege:{l:'Magistrat du siège',fn:['Président du tribunal','Vice-président','Juge',"Juge d'instruction",'Juge des libertés et de la détention',"Juge de l'application des peines"],nav:['dossiers','jugement']},
-parquet:{l:'Magistrat du parquet',fn:['Procureur de la République','Procureur adjoint','Vice-procureur','Substitut du procureur'],nav:['dossiers']},
-greffe:{l:'Greffe',fn:['Directeur de greffe','Greffier'],nav:['dossiers','jugement']},
+admin:{l:'Administration',fn:['Fondateur','Responsable justice','Staff'],nav:['dossiers','jugement','casier','demande','comptes']},
+siege:{l:'Magistrat du siège',fn:['Président du tribunal','Vice-président','Juge',"Juge d'instruction",'Juge des libertés et de la détention',"Juge de l'application des peines"],nav:['dossiers','jugement','casier']},
+parquet:{l:'Magistrat du parquet',fn:['Procureur de la République','Procureur adjoint','Vice-procureur','Substitut du procureur'],nav:['dossiers','casier']},
+greffe:{l:'Greffe',fn:['Directeur de greffe','Greffier'],nav:['dossiers','jugement','casier']},
 avocat:{l:'Barreau de Marseille',fn:['Bâtonnier','Avocat','Élève avocat'],nav:['dossiers']},
 fdo:{l:"Forces de l'ordre",fn:['OPJ Police nationale','APJ Police nationale','OPJ Gendarmerie nationale','APJ Gendarmerie nationale'],nav:['demande','dossiers']}};
-const NAV={dossiers:'Dossiers',jugement:'Jugement',demande:'Demande',comptes:'Comptes',compte:'Mon compte'};
+const NAV={dossiers:'Dossiers',jugement:'Jugement',casier:'Casiers',demande:'Demande',comptes:'Comptes',compte:'Mon compte'};
 const ST=['Nouvelle','En cours','Audience fixée','Jugée','Classée sans suite'];
 const DR=['Garder le silence','Être assisté par un avocat','Voir un médecin','Faire prévenir un proche','Avoir un interprète'];
 // [étape, id, libellé, type, options, obligatoire, large]
@@ -158,8 +167,11 @@ const demo=()=>{const D=86400000,n=Date.now();
   let cases=[mk('7kd2m','gav','Nino Valcourt','Vol à main armée',{urgent:true,created:n-3e6},[['Personne gardée à vue','Nino Valcourt'],['Infractions reprochées','Vol à main armée'],['Motifs et circonstances',"Interpellé devant la supérette avec l'arme et la caisse. Reconnu par deux témoins."],['Droits notifiés','Garder le silence, Être assisté par un avocat'],['Demande au tribunal','Démarche à suivre']]),
   mk('h4xpt','int','Sacha Brémond','Refus d\'obtempérer',{status:'Audience fixée',ask:'Jugement',hearing:'2027-01-03T21:00',reply:'Convoquez le conducteur à l\'audience du 3 janvier. Gardez le véhicule en fourrière.',access:['parquet','siege','greffe','u:u5'],created:n-2*D},[["Motif de l'intervention",'Refus d\'obtempérer'],['Déroulement des faits','Le conducteur a pris la fuite pendant six minutes avant de percuter un muret.']]),
   mk('q9rvc','aud','Inès Laurac','Cambriolage',{status:'En cours',created:n-3*D},[['Personne entendue','Inès Laurac'],['Entendue comme','Victime'],['Déclarations','Je suis rentrée vers 22h et la porte était forcée. Il manque mes bijoux et un ordinateur.']])];
-  let notes={},cu,cc,cs,me=null;const st=ls.get('qn-demo');if(st?.cases&&st?.users){cases=st.cases;users=st.users;notes=st.notes||{}}
-  const sav=()=>ls.set('qn-demo',{cases,users,notes}),cp=x=>JSON.parse(JSON.stringify(x));
+  cases.push({...mk('m3dpt','int','Martin Dupont','Vol de véhicule',{status:'Jugée',ask:'Jugement',hearing:'2026-12-12T21:00',access:['parquet','siege','greffe'],created:n-14*D},[['Personne mise en cause','Martin Dupont'],["Motif de l'intervention",'Vol de véhicule'],['Déroulement des faits','Retrouvé au volant du véhicule volé.']])});
+  {const c=cases[cases.length-1];c.docs.push({k:'gav',ref:'GAV-M3DPT',rows:[...ag,['Personne gardée à vue','Martin Dupont'],['Infractions reprochées','Vol de véhicule'],['Motifs et circonstances','Interpellé au volant.']]},{k:'jug',ref:'JUG-M3DPT',rows:[["Date et heure de l'audience",'12/12/2026 à 21h00'],['Magistrat du siège','Hélène Marchetti'],['Prévenu','Martin Dupont'],['Infractions jugées','Vol de véhicule'],['Rappel des faits','Retrouvé au volant.'],['Décision','Coupable'],['Prison ferme','30 minutes'],['Amende','5 000 $'],['Motivation de la décision','Aveux.']]})}
+  let cas=[{id:'JUG-M3DPT',caseId:'m3dpt',person:'Martin Dupont',offence:'Vol de véhicule',date:'12/12/2026 à 21h00',dec:'Coupable',prison:'30 minutes',amende:'5 000 $',juge:'Hélène Marchetti'},{id:'MAN-EX1',person:'DUPONT Martin',offence:'Excès de vitesse',date:'20/11/2026',dec:'Coupable',amende:'800 $',juge:'Hélène Marchetti'},{id:'MAN-EX2',person:'Sarah Amrani',offence:'Outrage',date:'02/12/2026',dec:'Coupable',surs:'10 minutes',juge:'Hélène Marchetti'}],ck;
+  let notes={},cu,cc,cs,me=null;const st=ls.get('qn-demo2');if(st?.cases&&st?.users){cases=st.cases;users=st.users;notes=st.notes||{};cas=st.cas||cas}
+  const sav=()=>ls.set('qn-demo2',{cases,users,notes,cas}),cp=x=>JSON.parse(JSON.stringify(x));
   const see=c=>me.role==='admin'||(me.role==='fdo'?(c.team||[c.by]).includes(me.id):c.access.includes(me.role==='avocat'?'u:'+me.id:me.role));
   const em=()=>{sav();if(!me)return;cc?.(cp(cases.filter(see)));if(['admin','siege','parquet','greffe'].includes(me.role))cs?.(cp(users))};
   const set=u=>{me=u||null;ls.set('qn-who',me?.id||null);cu(me&&cp(me))};
@@ -167,6 +179,7 @@ const demo=()=>{const D=86400000,n=Date.now();
   async login(){throw Error("Dans l'aperçu, entrez avec un des boutons ci-dessous.")},async logout(){set(null)},watch(a,b){cc=a;cs=b;em();return()=>{cc=cs=null}},
   async add(c){const id=rnd(9).toLowerCase();cases.push({...cp(c),id});em();return id},async patch(id,p){Object.assign(cases.find(c=>c.id===id),cp(p));em()},async append(id,d,p){const c=cases.find(c=>c.id===id);Object.assign(c,cp(p));c.docs.push(...cp(d));em()},async del(id){cases=cases.filter(c=>c.id!==id);em()},
   async note(id,t){if(t===undefined)return notes[id]||'';notes[id]=t;sav()},async mkUser(u){if(users.some(x=>x.email===u.email))throw Error('Cet email a déjà un compte.');users.push({name:u.name,email:u.email,role:u.role,fn:u.fn,active:true,id:'u'+rnd(6)});em()},async setUser(id,p){Object.assign(users.find(u=>u.id===id),p);if(id===me.id)cu(cp(me));em()},
+  watchCas(f){ck=f;setTimeout(()=>ck?.(cp(cas)));return()=>{ck=null}},async putCas(id,e){cas=cas.filter(x=>x.id!==id).concat({...cp(e),id});sav();ck?.(cp(cas))},async delCas(id){cas=cas.filter(x=>x.id!==id);sav();ck?.(cp(cas))},
   async pw(){throw Error("Indisponible dans l'aperçu.")}}};
 
 const FBV='12.19.0';
@@ -191,10 +204,11 @@ const fire=async()=>{const u=n=>`https://www.gstatic.com/firebasejs/${FBV}/fireb
   async note(id,t){if(t===undefined)return(await F.getDoc(ref('notes',id))).data()?.text||'';await F.setDoc(ref('notes',id),{text:t})},
   // Une seconde instance crée le compte sans déconnecter l'administrateur
   async mkUser(u){const x=A.initializeApp(CONFIG,'c'+Date.now()),a=H.getAuth(x);try{const c=await H.createUserWithEmailAndPassword(a,u.email,u.pw);await F.setDoc(ref('users',c.user.uid),{name:u.name,email:u.email,role:u.role,fn:u.fn,active:true});await H.signOut(a)}finally{await A.deleteApp(x)}},
+  watchCas:(f,bad)=>F.onSnapshot(F.collection(db,'casiers'),s=>f(row(s)),bad),putCas:(id,e)=>F.setDoc(ref('casiers',id),e),delCas:id=>F.deleteDoc(ref('casiers',id)),
   setUser:(id,p)=>F.updateDoc(ref('users',id),p),pw:p=>H.updatePassword(auth.currentUser,p)}};
 
 // ---------- État ----------
-let S,me=null,cases=[],users=[],page='',cur=null,off=null,flt={st:'',q:'',k:'',so:'new'},made=null,W={};
+let S,me=null,cases=[],users=[],page='',cur=null,off=null,flt={st:'',q:'',k:'',so:'new'},made=null,W={},cas=null,offCas=null,pk='',from='',cq='';
 const run=async(f,ok)=>{try{const r=await f();if(ok)toast(ok);return r??true}catch(e){toast(say(e));return false}};
 const judge=()=>['admin','siege','greffe'].includes(me.role),staff=()=>['admin','siege','parquet','greffe'].includes(me.role);
 const label=u=>u.fn+(u.role==='admin'?'':'');
@@ -244,8 +258,8 @@ function shell(){$('login').hidden=!!me;$('app').hidden=!me;if(!me)return;const 
   const nav=[...ROLES[me.role].nav,...(S.demo?[]:['compte'])];$('nav').innerHTML=nav.map(n=>`<button type="button" data-p="${n}"${page===n?' aria-current="page"':''}>${n==='dossiers'&&me.role==='fdo'?'Mes demandes':NAV[n]}${n==='dossiers'&&staff()&&nw?`<span>${nw}</span>`:''}</button>`).join('');
   $('me-t').innerHTML=`<strong>${esc(me.name)}</strong><br><span class="soft">${esc(me.fn)}</span>`}
 const strip=()=>S.demo?`<p id="strip">Aperçu : noms et affaires d'exemple. Vous êtes entré comme ${esc(ROLES[me.role].l.toLowerCase())}.</p>`:'';
-function go(p,c=null){page=p;cur=c;made=null;if(p==='jugement'||p==='demande')wstart(p);draw();scrollTo(0,0)}
-function draw(){if(!me)return shell();shell();const f={dossiers:cur?one:all,jugement:wiz,demande:wiz,comptes:accounts,compte:mine}[page];f()}
+function go(p,c=null,f=''){page=p;cur=c;from=f;made=null;if(p==='casier'&&!f)pk='';if(p==='jugement'||p==='demande')wstart(p);draw();scrollTo(0,0)}
+function draw(){if(!me)return shell();shell();const f={dossiers:cur?one:all,jugement:wiz,demande:wiz,casier,comptes:accounts,compte:mine}[page];f()}
 
 function all(){const mineF=me.role==='fdo';$('page').innerHTML=strip()+`<div class="top"><h1>${mineF?'Mes demandes':'Dossiers'}</h1>${ROLES[me.role].nav.includes('demande')?'<button class="go" type="button" data-p="demande">Nouvelle demande</button>':''}</div>
   <div class="chips" id="chips"></div><div class="filters"><input id="q" type="search" placeholder="Nom, infraction, référence" aria-label="Rechercher" value="${esc(flt.q)}"><select id="fk" aria-label="Type"><option value="">Tous les types</option>${Object.keys(K).map(k=>`<option value="${k}">${esc(K[k].b)}</option>`).join('')}</select><select id="fs" aria-label="Trier"><option value="new">Plus récents</option><option value="old">Plus anciens</option><option value="urg">Urgents d'abord</option><option value="aud">Date d'audience</option><option value="az">Nom A à Z</option></select></div><div class="files" id="files"></div>`;
@@ -260,11 +274,11 @@ function files(){if(!$('files'))return;$('chips').innerHTML=['',...ST].map(s=>`<
   $('files').innerHTML=l.map(c=>`<button type="button" class="file ${esc(lead(c))}" data-c="${esc(c.id)}"><span class="tab">${c.docs.length>1?`Dossier, ${c.docs.length} documents`:esc(K[c.k]?.b)}</span><span class="b"><strong>${esc(nm(c))}</strong><span>${esc(c.person?c.offence:'')}</span>${c.docs.length>1?`<span class="soft">${esc(list(c))}</span>`:''}${c.hearing?`<span>Audience le ${esc(frd(c.hearing))}</span>`:''}${c.fresh&&staff()?'<span><b class="new">Document ajouté</b></span>':''}<span class="f"><span>${esc(c.status)}</span>${c.urgent?'<span class="urg">Urgent</span>':`<span class="soft">${esc(c.num)}</span>`}</span></span></button>`).join('')||`<div class="none" style="grid-column:1/-1"><h2>${cases.length?'Aucun résultat':'Aucun dossier'}</h2><p class="soft">${cases.length?'Changez les filtres ou la recherche.':me.role==='fdo'?'Vos demandes et les réponses du tribunal apparaîtront ici.':me.role==='avocat'?'Les dossiers que le tribunal vous confie apparaîtront ici.':'Les demandes des forces de l\'ordre arriveront ici.'}</p></div>`}
 
 function one(){const c=cases.find(x=>x.id===cur);if(!c){cur=null;return all()}const ed=staff(),i=['Nouvelle','En cours','Audience fixée','Jugée'].indexOf(c.status),lw=users.filter(u=>u.role==='avocat'&&u.active),has=c.access.find(a=>a.startsWith('u:'));
-  $('page').innerHTML=strip()+`<div class="top"><div><p class="row"><span class="tab ${esc(lead(c))}">${c.docs.length>1?`Dossier, ${c.docs.length} documents`:esc(K[c.k]?.b)}</span>${c.urgent?'<span class="urg">Urgent</span>':''}</p><h1>${esc(nm(c))}</h1><p class="soft">${esc(c.num)}${c.person&&c.offence?', '+esc(c.offence):''}</p></div><div class="row">${['fdo','admin'].includes(me.role)&&!shut(c)?'<button type="button" class="go" id="e-ad">Ajouter un document</button>':''}<button type="button" data-p="dossiers">Retour</button></div></div>
+  $('page').innerHTML=strip()+`<div class="top"><div><p class="row"><span class="tab ${esc(lead(c))}">${c.docs.length>1?`Dossier, ${c.docs.length} documents`:esc(K[c.k]?.b)}</span>${c.urgent?'<span class="urg">Urgent</span>':''}</p><h1>${esc(nm(c))}</h1><p class="soft">${esc(c.num)}${c.person&&c.offence?', '+esc(c.offence):''}</p></div><div class="row">${['fdo','admin'].includes(me.role)&&!shut(c)?'<button type="button" class="go" id="e-ad">Ajouter un document</button>':''}${from==='casier'?'<button type="button" id="e-rt">Retour au casier</button>':'<button type="button" data-p="dossiers">Retour</button>'}</div></div>
   ${c.docs.length>1?`<div class="chips noprint" id="jump">${c.docs.map((d,n)=>`<button type="button" data-j="${n}">${esc(K[d.k].b)}</button>`).join('')}</div>`:''}
   ${i<0?`<p class="answer">${esc(c.status)}</p>`:`<ol class="steps">${['Reçue','En cours','Audience','Jugée'].map((s,n)=>`<li class="${n<=i?'on':''}">${s}</li>`).join('')}</ol>`}
   ${!ed&&c.hearing?`<p class="answer"><strong>Audience</strong> le ${esc(frd(c.hearing))}</p>`:''}${me.role==='fdo'?`<div class="answer"><strong>Réponse du tribunal</strong>\n${esc(c.reply||'Pas encore de réponse.')}</div>`:''}
-  <div class="${ed?'open':'wiz'}"><div>${c.docs.map((d,n)=>`<div id="doc${n}"></div>`+paper(d)+`<div class="row noprint"><button type="button" data-cp="${n}">Copier pour Discord</button>${CONFIG?'<button type="button" data-pr>Imprimer ou PDF</button>':''}</div>`).join('')}</div>
+  <div class="${ed?'open':'wiz'}"><div>${c.docs.map((d,n)=>`<div id="doc${n}"></div>`+paper(d)+`<div class="row noprint"><button type="button" data-cp="${n}">Copier pour Discord</button>${CONFIG?'<button type="button" data-pr>Imprimer ou PDF</button>':''}${d.k==='jug'&&staff()?`<span data-cj="${n}"></span>`:''}</div>`).join('')}</div>
   ${ed?`<div class="side"><p>Demande de ${esc(c.agent||'l\'administration')} : <strong>${esc(c.ask||'aucune')}</strong></p>
   <label for="e-st">Statut<select id="e-st">${ST.filter(s=>me.role!=='parquet'||s!=='Jugée'||c.status===s).map(s=>`<option${s===c.status?' selected':''}>${esc(s)}</option>`).join('')}</select></label>
   <label for="e-he">Audience<input id="e-he" type="datetime-local" value="${esc(c.hearing)}"></label>
@@ -275,6 +289,7 @@ function one(){const c=cases.find(x=>x.id===cur);if(!c){cur=null;return all()}co
   <label class="ck" for="e-ur"><input type="checkbox" id="e-ur"${c.urgent?' checked':''}>Dossier urgent</label>
   <button class="go" type="button" id="e-ok">Enregistrer</button>${judge()?'<button type="button" id="e-ju">Rédiger le jugement</button>':''}${me.role==='admin'?`${cases.length>1?`<label for="e-mg">Regrouper avec un autre dossier<select id="e-mg"><option value="">Choisir un dossier</option>${cases.filter(x=>x.id!==c.id).map(x=>`<option value="${esc(x.id)}">${esc(x.num+' '+nm(x))} (${esc(list(x))})</option>`).join('')}</select></label><button type="button" id="e-mo">Regrouper</button>`:''}<button type="button" class="danger" id="e-de">Supprimer</button>`:''}</div>`:''}</div>`;
   $('page').querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>$('doc'+b.dataset.j).scrollIntoView({behavior:'smooth'}));
+  if($('e-rt'))$('e-rt').onclick=()=>go('casier',null,'dossier');if(staff()&&c.docs.some(d=>d.k==='jug')){casOn();cjBtns()}
   if($('e-ad'))$('e-ad').onclick=()=>addTo(c);
   if(ed&&c.fresh)S.patch(c.id,{fresh:false}).catch(()=>{});
   $('page').querySelectorAll('[data-cp]').forEach(b=>{let n=0;b.onclick=async()=>{const p=parts(text(c.docs[b.dataset.cp]));if(!await clip(p[n]))return toast('Copie refusée par le navigateur.');n=(n+1)%p.length;toast(p.length>1?`Partie ${n||p.length} sur ${p.length} copiée.`:'Rapport copié.');b.textContent=p.length>1?`Copier la partie ${n+1} sur ${p.length}`:'Copié'}});
@@ -301,11 +316,12 @@ function wiz(){const p=page,d=W[p],jug=p==='jugement',k=K[d.k],last=3,st=d.step,
     return`<label class="${c}" for="${i}" data-r="${id}"${hid(d,id)?' hidden':''}>${esc(l)}${rq||t==='chk'?'':' <span class="soft">(facultatif)</span>'}${t==='area'?`<textarea id="${i}" data-f="${id}">${esc(v)}</textarea>`:t==='sel'?`<select id="${i}" data-f="${id}">${o.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('')}</select>`:`<input id="${i}" data-f="${id}" type="${t==='dt'?'datetime-local':t}" value="${esc(v)}">`}</label>`};
   let b='';const mineO=jug?[]:cases.filter(c=>!shut(c)),tc=cases.find(c=>c.id===d.to);
   if(!jug&&st===0)b=`<label for="w-to" style="display:block;margin-bottom:22px">Ranger dans<select id="w-to"><option value="">Un nouveau dossier</option>${mineO.map(c=>`<option value="${esc(c.id)}"${c.id===d.to?' selected':''}>${esc(c.num+' '+nm(c))} (${esc(list(c))})</option>`).join('')}</select></label><div class="pick">${['int','gav','aud'].map(x=>`<button type="button" class="file ${x}" data-k="${x}"><span class="tab">${esc(K[x].b)}</span><span class="b">${esc(K[x].d)}</span></button>`).join('')}</div>`;
-  else{b=`<div class="grid">${jug&&st===0?`<label class="w" for="w-to">Dossier jugé<select id="w-to"><option value="">Nouveau dossier</option>${cases.map(c=>`<option value="${esc(c.id)}"${c.id===d.to?' selected':''}>${esc(c.num+' '+nm(c))}</option>`).join('')}</select></label>`:''}${!jug&&st===1?`<label class="w" for="w-mat">Matricule <span class="soft">(facultatif)</span><input id="w-mat" data-f="mat" value="${esc(d.v.mat)}"></label>`:''}${fl.map(F).join('')}</div>`;if(st===last)b+=`<h2 style="margin:26px 0 12px">Relecture</h2><div id="w-pa">${paper(mkdoc(d))}</div>`}
+  else{b=`<div class="grid">${jug&&st===0?`<label class="w" for="w-to">Dossier jugé<select id="w-to"><option value="">Nouveau dossier</option>${cases.map(c=>`<option value="${esc(c.id)}"${c.id===d.to?' selected':''}>${esc(c.num+' '+nm(c))}</option>`).join('')}</select></label>`:''}${!jug&&st===1?`<label class="w" for="w-mat">Matricule <span class="soft">(facultatif)</span><input id="w-mat" data-f="mat" value="${esc(d.v.mat)}"></label>`:''}${fl.map(F).join('')}</div>`;if(st===last&&jug&&isJ()&&d.v.dec!=='Relaxe')b+=`<label class="ck" for="w-cj" style="margin-top:22px"><input type="checkbox" id="w-cj"${d.cj===false?'':' checked'}>Inscrire au casier judiciaire de ${esc(d.v.pers)}</label>`;if(st===last)b+=`<h2 style="margin:26px 0 12px">Relecture</h2><div id="w-pa">${paper(mkdoc(d))}</div>`}
   $('page').innerHTML=strip()+`<div class="wiz"><div class="top"><h1>${jug?'Rapport de jugement':k&&st?esc(k.b):'Nouvelle demande'}</h1>${k&&(st||jug)?'<button type="button" id="w-x">Tout effacer</button>':''}</div><ol class="steps">${names.map((n,i)=>`<li class="${i<=st?'on':''}">${esc(n)}</li>`).join('')}</ol>${!jug&&st&&tc?`<p class="answer">Ce document rejoindra le dossier <strong>${esc(tc.num+' '+nm(tc))}</strong>.</p>`:''}${b}<p class="err" id="w-e" role="status" style="margin-top:14px"></p>${jug||st?`<div class="end">${st?'<button type="button" id="w-b">Retour</button>':'<span></span>'}<button type="button" class="go" id="w-n">${st===last?(jug?'Classer le jugement':'Envoyer au tribunal'):'Continuer'}</button></div>`:''}</div>`;
   $('page').querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{d.k=x.dataset.k;d.step=1;fill(d,cases.find(c=>c.id===d.to));wsave();draw();scrollTo(0,0)});
   $('page').oninput=e=>{const f=e.target.dataset.f;if(!f||W[page]!==d)return;$('w-e').textContent='';d.v[f]=e.target.type==='checkbox'?[...$('page').querySelectorAll(`[data-f=${f}]:checked`)].map(x=>x.value):e.target.value;wsave();if($('w-pa'))$('w-pa').innerHTML=paper(mkdoc(d));if(f==='dec')for(const s of SANC)$('page').querySelector(`[data-r=${s}]`).hidden=hid(d,s)};
   if($('w-to'))$('w-to').onchange=e=>{d.to=e.target.value;wsave()};
+  if($('w-cj'))$('w-cj').onchange=e=>{d.cj=e.target.checked;wsave()};
   if($('w-x'))$('w-x').onclick=()=>{W[p]=null;ls.set(dkey(p),null);go(p)};if($('w-b'))$('w-b').onclick=()=>{d.step--;wsave();draw();scrollTo(0,0)};
   if($('w-n'))$('w-n').onclick=async()=>{const m=fl.filter(f=>f[5]&&f[3]!=='sel'&&!String(d.v[f[1]]||'').trim());if(m.length){$('w-e').textContent='À compléter : '+m.map(f=>f[2]).join(', ')+'.';$('w-'+m[0][1]).focus();return}
     if(st<last){d.step++;wsave();draw();scrollTo(0,0);return}$('w-n').disabled=true;const o=mkdoc(d),v=d.v;let id;
@@ -314,7 +330,45 @@ function wiz(){const p=page,d=W[p],jug=p==='jugement',k=K[d.k],last=3,st=d.step,
     else if(d.to){const c=cases.find(x=>x.id===d.to);if(!c||shut(c)){$('w-n').disabled=false;$('w-e').textContent="Ce dossier n'est plus ouvert. Revenez à la première étape pour en choisir un autre.";return}
       const p={fresh:true,updated:Date.now()};if(v.ask!=='Pour information')p.ask=v.ask||'Démarche à suivre';if(v.urg==='Urgente')p.urgent=true;if(!c.person&&base.person)p.person=base.person;if(!c.offence&&base.offence)p.offence=base.offence;id=await run(async()=>{await S.append(c.id,[o],p);return c.id},'Document ajouté au dossier.')}
     else{const si=v.dest&&v.dest!=='Magistrat du parquet';id=await run(()=>S.add({...base,agent:me.name,ask:v.ask||'Démarche à suivre',status:'Nouvelle',urgent:v.urg==='Urgente',access:si?['siege','greffe']:['parquet','greffe']}),'Demande envoyée au tribunal.')}
-    if(!id){$('w-n').disabled=false;return}W[p]=null;ls.set(dkey(p),null);go('dossiers',id)}}
+    if(!id){$('w-n').disabled=false;return}const cj=!!$('w-cj')?.checked;W[p]=null;ls.set(dkey(p),null);go('dossiers',id);if(cj&&!await run(()=>S.putCas(o.ref,fromDoc(o,id)),'Jugement classé et inscrit au casier.'))toast("Jugement classé, mais pas inscrit au casier. Utilisez le bouton sous le rapport.")}}
+
+// ---------- Casiers judiciaires ----------
+// Seuls les magistrats du siège (et l'administration) y inscrivent ou en retirent un jugement
+const isJ=()=>['admin','siege'].includes(me.role);
+const CJ=[['prison','Prison ferme'],['surs','Sursis'],['amende','Amende'],['dom','Dommages et intérêts'],['comp','Peines complémentaires']];
+function casOn(){if(!offCas)offCas=S.watchCas(x=>{cas=x;if(page==='casier'){if(pk){if(!$('f-cj'))draw()}else if($('cj-l'))cjList();else draw()}else if(page==='dossiers'&&cur)cjBtns()},e=>{offCas=null;toast(say(e));if(page==='casier'&&$('cj-l'))$('cj-l').innerHTML='<p class="err">Les casiers ne peuvent pas être chargés.</p>'})}
+function fromDoc(o,caseId){const g=l=>rw(o).find(r=>r[0]===l)?.[1]||'',e={person:g('Prévenu').replace(/\s+/g,' '),offence:g('Infractions jugées'),date:g("Date et heure de l'audience"),dec:g('Décision')||'Coupable',juge:g('Magistrat du siège'),caseId,by:me.id,created:Date.now()};for(const[k,l]of CJ)e[k]=g(l);return e}
+// « Martin Dupont », « dupont martin » et « DUPONT Martin » désignent la même personne
+const pkey=s=>norm(s).split(/[^a-z0-9]+/).filter(Boolean).sort().join(' ');
+function split(s){const w=String(s||'').trim().split(/\s+/),up=x=>x.length>1&&x===x.toUpperCase()&&x!==x.toLowerCase();if(w.length<2)return[w[0]||'?',''];
+  if(up(w[0])&&!w.every(up)){let i=1;while(i<w.length&&up(w[i]))i++;return[w.slice(0,i).join(' '),w.slice(i).join(' ')]}
+  let i=w.length-1;while(i>1&&/^(de|du|des|la|le|van|von|di|da|del|el|al|ben|bin|d')$/i.test(w[i-1]))i--;return[w.slice(i).join(' '),w.slice(0,i).join(' ')]}
+const cap=s=>s===s.toUpperCase()||s===s.toLowerCase()?s.toLowerCase().replace(/(^|[\s'-])\p{L}/gu,m=>m.toUpperCase()):s;
+const when=e=>{const m=/^(\d\d)\/(\d\d)\/(\d{4})(?: à (\d\d)h(\d\d))?/.exec(e.date||'');return m?+new Date(m[3],m[2]-1,m[1],m[4]||0,m[5]||0):e.created||0};
+function people(){const m=new Map();for(const e of cas||[]){const k=pkey(e.person)||'?';m.has(k)?m.get(k).push(e):m.set(k,[e])}
+  return[...m].map(([k,l])=>{l.sort((a,b)=>when(b)-when(a));const[n,p]=split((l.find(e=>split(e.person)[1]&&e.person!==e.person.toUpperCase())||l[0]).person);return{k,l,n:cap(n),p:cap(p)}}).sort((a,b)=>a.n.localeCompare(b.n,'fr',{sensitivity:'base'})||a.p.localeCompare(b.p,'fr',{sensitivity:'base'}))}
+const nb=n=>n+(n>1?' jugements':' jugement');
+function casier(){casOn();if(pk)return cjOne();
+  $('page').innerHTML=strip()+`<div class="top"><h1>Casiers judiciaires</h1>${isJ()?'<button type="button" class="go" id="cj-a">Ajouter un jugement</button>':''}</div><div id="cj-f"></div><input id="cj-q" type="search" placeholder="Rechercher un nom ou une infraction" aria-label="Rechercher" value="${esc(cq)}"><div id="cj-l"></div>`;
+  $('cj-q').oninput=e=>{cq=e.target.value;cjList()};if($('cj-a'))$('cj-a').onclick=()=>cjForm('');cjList()}
+function cjList(){const el=$('cj-l');if(!cas){el.innerHTML='<p class="soft" style="padding:20px 0">Chargement des casiers…</p>';return}
+  const q=norm(cq).split(/\s+/).filter(Boolean),P=people().filter(x=>{const t=norm(x.l.map(e=>e.person+' '+e.offence).join(' '));return q.every(w=>t.includes(w))});let L='';
+  el.innerHTML=P.map(x=>{const c=(norm(x.n)[0]||'#').toUpperCase(),hd=c!==L?`<h2 class="let">${esc(L=c)}</h2>`:'';return hd+`<button type="button" class="per" data-k="${esc(x.k)}"><strong>${esc(x.n)} <span>${esc(x.p)}</span></strong><span>${nb(x.l.length)}</span><span class="soft">Dernier : ${esc(x.l[0].offence||'non précisé')}</span></button>`}).join('')||`<div class="none" style="margin-top:18px"><h2>${cas.length?'Aucun résultat':'Aucun casier'}</h2><p class="soft">${cas.length?'Vérifiez l\'orthographe du nom.':'Un casier se crée tout seul au premier jugement inscrit.'}</p></div>`;
+  el.onclick=e=>{const b=e.target.closest('.per');if(b){pk=b.dataset.k;draw();scrollTo(0,0)}}}
+function cjOne(){const x=people().find(p=>p.k===pk);if(!cas){$('page').innerHTML=strip()+'<p class="soft">Chargement du casier…</p>';return}if(!x){pk='';return casier()}
+  $('page').innerHTML=strip()+`<div class="top"><div><h1>${esc(x.p+' '+x.n)}</h1><p class="soft">${nb(x.l.length)} au casier</p></div><div class="row">${isJ()?'<button type="button" class="go" id="cj-a">Ajouter un jugement</button>':''}<button type="button" id="cj-b">Tous les casiers</button></div></div><div id="cj-f"></div>`+x.l.map(e=>{const c=cases.find(c=>c.docs.some(d=>d.ref===e.id))||cases.find(c=>c.id===e.caseId);
+    return`<section class="sent"><div class="sh"><h2>${esc(e.offence||'Infraction non précisée')}</h2><p>${esc(e.date||'Date inconnue')}</p></div><dl><div><dt>Décision</dt><dd>${esc(e.dec)}</dd></div>${CJ.map(([k,l])=>e[k]||['prison','amende'].includes(k)?`<div><dt>${l}</dt><dd>${esc(e[k]||'Aucune')}</dd></div>`:'').join('')}${e.juge?`<div><dt>Magistrat du siège</dt><dd>${esc(e.juge)}</dd></div>`:''}</dl>
+    <div class="row"><strong>Rapports</strong>${c?c.docs.map((d,n)=>`<a href="#" class="${esc(d.k)}" data-d="${esc(c.id)}" data-n="${n}">${esc(K[d.k]?.b)}</a>`).join(''):`<span class="soft">${e.caseId?'dossier supprimé ou non partagé avec vous':'aucun, jugement ajouté à la main'}</span>`}${isJ()?`<button type="button" class="danger" data-x="${esc(e.id)}">Retirer du casier</button>`:''}</div></section>`}).join('');
+  $('cj-b').onclick=()=>go('casier');if($('cj-a'))$('cj-a').onclick=()=>cjForm((x.p+' '+x.n).trim());
+  $('page').querySelectorAll('[data-d]').forEach(a=>a.onclick=e=>{e.preventDefault();go('dossiers',a.dataset.d,'casier');$('doc'+a.dataset.n)?.scrollIntoView()});
+  $('page').querySelectorAll('[data-x]').forEach(b=>{let ok=0;b.onclick=()=>{if(!ok){ok=1;b.textContent='Confirmer le retrait';return}run(()=>S.delCas(b.dataset.x),'Jugement retiré du casier.')}})}
+// Pour un ancien jugement qui n'a pas de rapport sur le site
+function cjForm(name){$('cj-f').innerHTML=`<form class="card" id="f-cj" autocomplete="off"><h2 style="margin-bottom:6px">Ajouter un jugement sans rapport</h2><p class="soft" style="margin-bottom:14px">Pour un jugement rédigé sur le site, utilisez plutôt le bouton sous le rapport : les liens seront ajoutés.</p><div class="grid"><label for="j-person">Prénom et nom<input id="j-person" required value="${esc(name)}"></label><label for="j-date">Date du jugement<input id="j-date" type="date" required></label><label class="w" for="j-offence">Infractions<input id="j-offence" required></label><label for="j-dec">Décision<select id="j-dec"><option>Coupable</option><option>Coupable en partie</option></select></label>${CJ.map(([k,l])=>`<label for="j-${k}">${l} <span class="soft">(facultatif)</span><input id="j-${k}"></label>`).join('')}</div><div class="row" style="margin-top:16px"><button class="go" id="j-ok">Inscrire au casier</button><button type="button" id="j-no">Annuler</button></div></form>`;$(name?'j-date':'j-person').focus();
+  $('j-no').onclick=()=>{$('cj-f').innerHTML='';draw()};
+  $('f-cj').onsubmit=async ev=>{ev.preventDefault();const v=k=>$('j-'+k).value.trim(),e={person:v('person').replace(/\s+/g,' '),offence:v('offence'),date:frd(v('date')),dec:v('dec'),juge:me.role==='siege'?me.name:'',caseId:'',by:me.id,created:Date.now()};for(const[k]of CJ)e[k]=v(k);if(!pkey(e.person))return toast('Indiquez un nom.');$('j-ok').disabled=true;
+    if(await run(()=>S.putCas('MAN-'+rnd(8),e),'Jugement inscrit au casier.')){$('cj-f').innerHTML='';pk=pkey(e.person);draw();scrollTo(0,0)}else $('j-ok').disabled=false}}
+function cjBtns(){const c=cases.find(x=>x.id===cur);if(!c||!cas)return;$('page').querySelectorAll('[data-cj]').forEach(s=>{const d=c.docs[s.dataset.cj],e=cas.find(x=>x.id===d.ref),rel=rw(d).some(r=>r[0]==='Décision'&&r[1]==='Relaxe');
+  s.innerHTML=e?'<button type="button">Voir le casier</button>':isJ()&&!rel?'<button type="button" class="go">Inscrire au casier</button>':'';const b=s.firstChild;if(b)b.onclick=()=>{if(e){pk=pkey(e.person);go('casier',null,'dossier')}else{b.disabled=true;run(()=>S.putCas(d.ref,fromDoc(d,c.id)),'Inscrit au casier judiciaire.').then(ok=>{if(!ok)b.disabled=false})}}})}
 
 // ---------- Comptes ----------
 const fnOpts=(role,fn)=>Object.entries(ROLES).map(([r,o])=>`<optgroup label="${esc(o.l)}">${o.fn.map(f=>`<option value="${r}|${esc(f)}"${r===role&&f===fn?' selected':''}>${esc(f)}</option>`).join('')}</optgroup>`).join('');
@@ -336,8 +390,8 @@ document.addEventListener('click',e=>{const p=e.target.closest('[data-p]'),c=e.t
 $('out').onclick=()=>S.logout();
 $('f-login').onsubmit=async e=>{e.preventDefault();$('l-err').textContent='';$('l-go').disabled=true;try{await S.login($('l-mail').value.trim(),$('l-pw').value)}catch(x){$('l-err').textContent=say(x)}$('l-pw').value='';$('l-go').disabled=false};
 // Une mise à jour en direct ne doit jamais effacer une saisie en cours
-const live=()=>{shell();if(page==='dossiers'&&!cur)files();else if(page==='dossiers'&&!staff())draw();else if(page==='comptes'&&!$('page').contains(document.activeElement)&&!$('a-n')?.value)draw()};
-function onUser(u,msg){const was=me,ch=!u||!me||u.id!==me.id||u.role!==me.role;me=u;if(!ch){me=u;return shell()}off?.();off=null;cases=[];users=[];W={};cur=null;made=null;
+const live=()=>{shell();if(page==='dossiers'&&!cur)files();else if(page==='dossiers'&&!staff())draw();else if(page==='casier'&&pk&&!$('f-cj'))draw();else if(page==='comptes'&&!$('page').contains(document.activeElement)&&!$('a-n')?.value)draw()};
+function onUser(u,msg){const was=me,ch=!u||!me||u.id!==me.id||u.role!==me.role;me=u;if(!ch){me=u;return shell()}off?.();off=null;offCas?.();offCas=null;cas=null;pk='';cq='';cases=[];users=[];W={};cur=null;made=null;
   if(!u){$('page').innerHTML='';shell();if(msg||was)$('l-err').textContent=msg||'';if(S.demo)demoB();return}
   $('l-err').textContent='';page=ROLES[u.role].nav[0];if(page==='demande')wstart(page);off=S.watch(c=>{const f=!cases.length;cases=c;f&&page==='dossiers'?draw():live()},x=>{const f=!users.length;users=x;f&&(cur||page==='comptes')?draw():live()},e=>toast(say(e)));draw();scrollTo(0,0)}
 const demoB=()=>{$('demo').hidden=false;for(const i of['l-mail','l-pw','l-go'])$(i).disabled=true;$('demo-b').innerHTML=S.list().map(u=>`<button type="button" data-in="${esc(u.id)}">${esc(u.fn)}</button>`).join('');$('demo-b').onclick=e=>{const b=e.target.closest('[data-in]');if(b)S.enter(b.dataset.in)}};
