@@ -230,7 +230,12 @@ function paper(o){const R=rw(o),used=new Set(),g=l=>{const x=R.find(r=>r[0]===l)
   t.push(P(jug?'Fait et jugé les jour, mois et an que dessus.':'Dont procès-verbal, que nous signons.'));
   const M=(l,v)=>v?`<p><b>${l}</b>${esc(v)}</p>`:'';
   return`<div class="pw"><article class="paper"><div class="bd"><div class="mg"><img src="${LOGO}" alt=""><p><b>TRIBUNAL JUDICIAIRE DE MARSEILLE</b><br>Quartier Nord RP</p>${M('SERVICE',q.replace(/^[OA]PJ /,''))}${M(jug?'N°':'P.V. N°',o.ref)}${M('AFFAIRE',pers)}${M('OBJET',{int:'Intervention',gav:'Garde à vue',aud:'Audition',jug:'Jugement'}[o.k])}${M('INFRACTION',o.k==='aud'?'':inf)}</div><div class="tx"><h3 class="tt">${jug?'JUGEMENT':'PROCÈS-VERBAL'}</h3><p class="st">${o.k==='gav'?'Mise en garde à vue':esc(K[o.k]?.b)}</p>${t.join('').replace(/ ([:?!;])/g,'\u00a0$1')}<div class="sg">${role}<span>${esc(sign)}</span></div></div></div><p class="ft">Document fictif de jeu de rôle, sans valeur juridique</p></article></div>`}
-const text=o=>`**${K[o.k].t}**\n**Référence :** ${o.ref}\n`+rw(o).map(r=>`**${r[0]} :** ${r[1]}`).join('\n')+'\n*Document fictif de jeu de rôle*';
+// Le texte pour Discord reprend mot pour mot le procès-verbal affiché
+function text(o){const d=new DOMParser().parseFromString(paper(o),'text/html').querySelector('.tx');
+  const md=n=>[...n.childNodes].map(c=>c.nodeType===3?c.data.replace(/([\\*_~`|>])/g,'\\$1').replace(/@/g,'@\u200b'):c.nodeName==='BR'?'\n':c.nodeName==='B'?'**'+md(c).trim()+'**'+(/\s$/.test(c.textContent)?' ':''):md(c)).join('');
+  const out=[`## ${d.querySelector('.tt').textContent}\n${md(d.querySelector('.st'))}, n° ${o.ref}\nTribunal judiciaire de Marseille, Quartier Nord RP`];
+  for(const c of d.children){if(c.matches('.tt,.st'))continue;if(c.matches('.dc'))out.push([...c.children].map(md).join('\n').split('\n').map(l=>'> '+l).join('\n'));else if(c.matches('.sg'))out.push(`${c.firstChild.data}\n***${md(c.querySelector('span'))}***`);else out.push(md(c))}
+  return out.join('\n\n')+'\n-# Document fictif de jeu de rôle, sans valeur juridique'}
 function parts(t,n=1900){const out=[];while(t.length>n){let c=t.lastIndexOf('\n',n);if(c<n/2)c=t.lastIndexOf(' ',n);if(c<n/2)c=n;out.push(t.slice(0,c));t=t.slice(c).replace(/^[\n ]/,'')}out.push(t);return out}
 async function clip(t){try{await navigator.clipboard.writeText(t);return true}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;top:0;opacity:0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok}}
 
